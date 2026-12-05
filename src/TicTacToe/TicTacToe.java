@@ -13,68 +13,75 @@ public class TicTacToe {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         String coord;
-        System.out.print("Enter cells:");
-        String input = scanner.nextLine();
-
-        // Перевірка на довжину (9) та дозволені символи (X, латинська O, кирилична О, _)
-        if (!input.matches("[XOО_]{9}")) {
-            System.out.println("Error: you must enter exactly 9 characters (only X, O, or _).");
-            return;
-        }
 
         // Оголошення та ініціалізація масиву
         stroka_pole[] board = {
                 new stroka_pole("_", "_", "_", "_", "_"),
-                new stroka_pole("|", String.valueOf(input.charAt(0)), String.valueOf(input.charAt(1)), String.valueOf(input.charAt(2)), "|"),
-                new stroka_pole("|", String.valueOf(input.charAt(3)), String.valueOf(input.charAt(4)), String.valueOf(input.charAt(5)), "|"),
-                new stroka_pole("|", String.valueOf(input.charAt(6)), String.valueOf(input.charAt(7)), String.valueOf(input.charAt(8)), "|"),
+                new stroka_pole("|", "_", "_", "_", "|"),
+                new stroka_pole("|", "_", "_", "_", "|"),
+                new stroka_pole("|", "_", "_", "_", "|"),
                 new stroka_pole("_", "_", "_", "_", "_"),
         };
 
-        // Виведення кожного рядка масиву
         for (stroka_pole row : board) {
             row.print();
         }
+        String Symb;
+        Boolean GameFinish=false;
+        do{
+        Symb="X";
+        for (int h = 0; h < 2; h++) {
+            Boolean OkCoord = false;
+            do {
+                System.out.print("Enter the coordinates:");
+                coord = scanner.nextLine();
+                if (!coord.matches("[1-9] [1-9]")) {
+                    System.out.println("Error! Enter two digits separated by a space!");
+                } else if (!coord.matches("[123 ]{3}")) {
+                    System.out.println("Coordinates should be from 1 to 3!");
+                } else if (!yacheyka(board, Character.getNumericValue(coord.charAt(0)), Character.getNumericValue(coord.charAt(2))).equals("_")) {
+                    System.out.println("This cell is occupied! Choose another one!");
+                } else OkCoord = true;
+            }
+            while (!OkCoord);
 
-        Boolean OkCoord=false;
-        do {
-            System.out.print("Enter the coordinates:");
-            coord = scanner.nextLine();
-            if (!coord.matches("[1-9] [1-9]")) { System.out.println("Error! Enter two digits separated by a space!");}
-            else if (!coord.matches("[123 ]{3}")) { System.out.println("Coordinates should be from 1 to 3!");}
-               else if (!yacheyka(board, Character.getNumericValue(coord.charAt(0)), Character.getNumericValue(coord.charAt(2))).equals("_"))
-                  {System.out.println("This cell is occupied! Choose another one!");}
-                else OkCoord=true;
+            int x = Character.getNumericValue(coord.charAt(0));
+            int y = Character.getNumericValue(coord.charAt(2));
+
+            if (y == 1) {
+                board[x] = new stroka_pole("|", Symb, board[x].stan2(), board[x].stan3(), "|");
+            } else if (y == 2) {
+                board[x] = new stroka_pole("|", board[x].stan1(), Symb, board[x].stan3(), "|");
+            } else if (y == 3) {
+                board[x] = new stroka_pole("|", board[x].stan1(), board[x].stan2(), Symb, "|");
+            }
+
+            // Виведення кожного рядка масиву
+            for (stroka_pole row : board) {
+                row.print();
+            }
+
+            // Виклик методу перевірки перемоги
+            String result = peremoga(board);
+            switch (result) {
+                case "X" -> {
+                    System.out.println("X wins");
+                    GameFinish=true;}
+
+                case "O" -> {
+                    System.out.println("O wins");
+                    GameFinish=true;}
+
+                case "D" -> {
+                    System.out.println("Draw");
+                    GameFinish=true;
+                     h=2;}
+            }
+            Symb="O";
         }
-        while (!OkCoord);
-
-        int x = Character.getNumericValue(coord.charAt(0));
-        int y = Character.getNumericValue(coord.charAt(2));
-
-        if (y == 1) {
-            board[x] = new stroka_pole("|", "X", board[x].stan2(), board[x].stan3(), "|");
-        } else if (y == 2) {
-            board[x] = new stroka_pole("|", board[x].stan1(), "X", board[x].stan3(), "|");
-        } else if (y == 3) {
-            board[x] = new stroka_pole("|", board[x].stan1(), board[x].stan2(), "X", "|");
         }
-
-        // Виведення кожного рядка масиву
-        for (stroka_pole row : board) {
-            row.print();
-        }
-
-        // Виклик методу перевірки перемоги
-        String result = peremoga(board);
-        switch (result) {
-            case "X" -> System.out.println("X wins");
-            case "O" -> System.out.println("O wins");
-            case "D" -> System.out.println("Draw");
-            case "G" -> System.out.println("Game not finished");
-            case "I" -> System.out.println("Impossible");
-        }
+        while (!GameFinish);
     }
-
 
 
     public static String peremoga(stroka_pole[] pole) {
