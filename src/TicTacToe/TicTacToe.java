@@ -36,42 +36,73 @@ public class TicTacToe {
         }
 
         // Виклик методу перевірки перемоги
-        peremoga(board);
+        String result = peremoga(board);
+        switch (result) {
+            case "X" -> System.out.println("X wins");
+            case "O" -> System.out.println("O wins");
+            case "D" -> System.out.println("Draw");
+            case "G" -> System.out.println("Game not finished");
+            case "I" -> System.out.println("Impossible");
+        }
     }
 
-    public static void peremoga(stroka_pole[] pole) {
-        // Перевірка 3 горизонтальних рядків (індекси 1, 2, 3)
+    public static String peremoga(stroka_pole[] pole) {
+        // 0. Підрахунок символів та перевірка різниці ходів
+        int cX = 0, cO = 0, cP = 0;
+        for (int i = 1; i <= 3; i++) {
+            String[] cells = { pole[i].stan1(), pole[i].stan2(), pole[i].stan3() };
+            for (String cell : cells) {
+                if (cell.equals("X")) cX++;
+                else if (cell.equals("O")) cO++;
+                else if (cell.equals("_")) cP++;
+            }
+        }
+
+        if (Math.abs(cX - cO) > 1) {
+            return "I";
+        }
+
+        boolean winX = false;
+        boolean winO = false;
+
+        // 1. Перевірка 3 горизонтальних рядків
         for (int i = 1; i <= 3; i++) {
             if (!pole[i].stan1().equals("_") &&
                     pole[i].stan1().equals(pole[i].stan2()) &&
                     pole[i].stan2().equals(pole[i].stan3())) {
-                System.out.println(pole[i].stan1() + " wins");
-                return;
+                if (pole[i].stan1().equals("X")) winX = true;
+                else winO = true;
             }
         }
 
-        // Перевірка 3 вертикальних стовпців
+        // 2. Перевірка 3 вертикальних стовпців
         if (!pole[1].stan1().equals("_") && pole[1].stan1().equals(pole[2].stan1()) && pole[2].stan1().equals(pole[3].stan1())) {
-            System.out.println(pole[1].stan1() + " wins");
-            return;
+            if (pole[1].stan1().equals("X")) winX = true;
+            else winO = true;
         }
         if (!pole[1].stan2().equals("_") && pole[1].stan2().equals(pole[2].stan2()) && pole[2].stan2().equals(pole[3].stan2())) {
-            System.out.println(pole[1].stan2() + " wins");
-            return;
+            if (pole[1].stan2().equals("X")) winX = true;
+            else winO = true;
         }
         if (!pole[1].stan3().equals("_") && pole[1].stan3().equals(pole[2].stan3()) && pole[2].stan3().equals(pole[3].stan3())) {
-            System.out.println(pole[1].stan3() + " wins");
-            return;
+            if (pole[1].stan3().equals("X")) winX = true;
+            else winO = true;
         }
 
-        // Перевірка 2 діагоналей
-        if (!pole[1].stan1().equals("_") && pole[1].stan1().equals(pole[2].stan2()) && pole[2].stan2().equals(pole[3].stan3())) {
-            System.out.println(pole[1].stan1() + " wins");
-            return;
+        // 3. Перевірка 2 діагоналей
+        if (!pole[2].stan2().equals("_") && (
+                (pole[1].stan1().equals(pole[2].stan2()) && pole[2].stan2().equals(pole[3].stan3())) ||
+                        (pole[1].stan3().equals(pole[2].stan2()) && pole[2].stan2().equals(pole[3].stan1()))
+        )) {
+            if (pole[2].stan2().equals("X")) winX = true;
+            else winO = true;
         }
-        if (!pole[1].stan3().equals("_") && pole[1].stan3().equals(pole[2].stan2()) && pole[2].stan2().equals(pole[3].stan1())) {
-            System.out.println(pole[1].stan3() + " wins");
-            return;
-        }
+
+        // 4. Підсумoк
+        if (winX && winO) return "I"; // Виграли обидва — неможливо
+        if (winX) return "X";
+        if (winO) return "O";
+        if (cP == 0) return "D";      // Нічия (немає порожніх клітинок)
+        return "G";                   // Гра не закінчена (є порожні клітинки)
     }
 }
