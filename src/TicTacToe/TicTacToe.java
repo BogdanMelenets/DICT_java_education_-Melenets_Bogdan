@@ -12,6 +12,7 @@ public class TicTacToe {
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        String coord;
         System.out.print("Enter cells:");
         String input = scanner.nextLine();
 
@@ -35,6 +36,34 @@ public class TicTacToe {
             row.print();
         }
 
+        Boolean OkCoord=false;
+        do {
+            System.out.print("Enter the coordinates:");
+            coord = scanner.nextLine();
+            if (!coord.matches("[1-9] [1-9]")) { System.out.println("Error! Enter two digits separated by a space!");}
+            else if (!coord.matches("[123 ]{3}")) { System.out.println("Coordinates should be from 1 to 3!");}
+               else if (!yacheyka(board, Character.getNumericValue(coord.charAt(0)), Character.getNumericValue(coord.charAt(2))).equals("_"))
+                  {System.out.println("This cell is occupied! Choose another one!");}
+                else OkCoord=true;
+        }
+        while (!OkCoord);
+
+        int x = Character.getNumericValue(coord.charAt(0));
+        int y = Character.getNumericValue(coord.charAt(2));
+
+        if (y == 1) {
+            board[x] = new stroka_pole("|", "X", board[x].stan2(), board[x].stan3(), "|");
+        } else if (y == 2) {
+            board[x] = new stroka_pole("|", board[x].stan1(), "X", board[x].stan3(), "|");
+        } else if (y == 3) {
+            board[x] = new stroka_pole("|", board[x].stan1(), board[x].stan2(), "X", "|");
+        }
+
+        // Виведення кожного рядка масиву
+        for (stroka_pole row : board) {
+            row.print();
+        }
+
         // Виклик методу перевірки перемоги
         String result = peremoga(board);
         switch (result) {
@@ -45,6 +74,8 @@ public class TicTacToe {
             case "I" -> System.out.println("Impossible");
         }
     }
+
+
 
     public static String peremoga(stroka_pole[] pole) {
         // 0. Підрахунок символів та перевірка різниці ходів
@@ -104,5 +135,12 @@ public class TicTacToe {
         if (winO) return "O";
         if (cP == 0) return "D";      // Нічия (немає порожніх клітинок)
         return "G";                   // Гра не закінчена (є порожні клітинки)
+    }
+
+    public static String yacheyka(stroka_pole[] pole, int x, int y) {
+        if (y == 1) return pole[x].stan1();
+        if (y == 2) return pole[x].stan2();
+        if (y == 3) return pole[x].stan3();
+        return "Impossible";
     }
 }
