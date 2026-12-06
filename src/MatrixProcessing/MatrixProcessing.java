@@ -127,19 +127,47 @@ public class MatrixProcessing {
             System.out.println();
         }
     }
+    // Функція множення матриці на число
+    public static int[][] multiplyByConst(int[][] matrix, int constanta) {
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+        int[][] result = new int[rows][cols];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                result[i][j] = matrix[i][j] * constanta;
+            }
+        }
+        return result;
+    }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-
+       //Множення матриці на константу
         System.out.println("Вхід");
         MatrixData m1 = readMatrix(scanner);
+        // Зчитуємо число, на яке множимо
+        int constanta = Integer.parseInt(scanner.nextLine().trim());
+
+
+        System.out.println("Вихід");
+        try {
+            // Викликаємо функцію множення на константу
+            int[][] result = multiplyByConst(m1.data, constanta);
+            printMatrix(result);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage()); // Виведе "ERROR"
+        }
+
+        //Cума матриць
+      /*
         MatrixData m2 = readMatrix(scanner);
 
         MatrixProcessing mult = new MatrixProcessing(
                 m1.stroka, m1.stolb, m1.data,
                 m2.stroka, m2.stolb, m2.data,
-                "SUM", 1
-        );
+                "SUM", 1 );
+
 
         System.out.println("Вихід");
         try {
@@ -147,7 +175,9 @@ public class MatrixProcessing {
             printMatrix(result);
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage()); // Виведе "ERROR"
-        }
+        } */
+
+
 
         scanner.close();
     }
