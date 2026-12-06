@@ -244,6 +244,63 @@ public class MatrixProcessing {
         }
     }
 
+    //Функція визначення визначника
+    public static double determinant(double[][] matrix) {
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+
+        // Визначник існує лише для квадратних матриць
+        if (rows != cols) {
+            throw new IllegalArgumentException("ERROR");
+        }
+
+        int n = rows;
+        // Робимо копію матриці, щоб не змінювати вхідний масив
+        double[][] temp = new double[n][n];
+        for (int i = 0; i < n; i++) {
+            temp[i] = matrix[i].clone();
+        }
+
+        double det = 1.0;
+
+        for (int k = 0; k < n; k++) {
+            // Якщо елемент на головній діагоналі дорівнює 0, шукаємо рядок нижче для перестановки
+            if (temp[k][k] == 0) {
+                boolean swapped = false;
+                for (int row = k + 1; row < n; row++) {
+                    if (temp[row][k] != 0) {
+                        double[] swapTemp = temp[k];
+                        temp[k] = temp[row];
+                        temp[row] = swapTemp;
+                        det = -det; // При перестановці двох рядків знак визначника змінюється
+                        swapped = true;
+                        break;
+                    }
+                }
+                // Якщо весь стовпець нижче складається з нулів, визначник дорівнює 0
+                if (!swapped) {
+                    return 0.0;
+                }
+            }
+
+            // Зведення до верхньотрикутного вигляду (ваша логіка з виправленими індексами)
+            for (int j = k + 1; j < n; j++) {
+                double r = temp[j][k] / temp[k][k];
+                for (int i = k; i < n; i++) {
+                    temp[j][i] = temp[j][i] - temp[k][i] * r;
+                }
+            }
+        }
+
+        // Перемножуємо елементи головної діагоналі
+        for (int i = 0; i < n; i++) {
+            det *= temp[i][i];
+        }
+
+        // Уникаємо виводу "-0.0" у Java через особливості чисел з плаваючою комою
+        return (det == 0.0) ? 0.0 : det;
+    }
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         MatrixData m1, m2;
@@ -252,6 +309,7 @@ public class MatrixProcessing {
             System.out.println("2. Multiply matrix by a constant");
             System.out.println("3. Multiply matrices");
             System.out.println("4. Transpose matrix");
+            System.out.println("5. Calculate a determinant");
             System.out.println("0. Exit");
             System.out.print("Your choice: ");
 
@@ -324,6 +382,21 @@ public class MatrixProcessing {
                     try {
                         double[][] result = transposeMatrix(m1.data, diya);
                         printMatrix(result);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+                case "5":
+                    m1 = readMatrix(scanner);
+                    System.out.println("The result is:");
+                    try {
+                        double det = determinant(m1.data);
+                        // Виводимо без ".0", якщо число ціле
+                        if (det == (long) det) {
+                            System.out.println((long) det);
+                        } else {
+                            System.out.println(det);
+                        }
                     } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
                     }
