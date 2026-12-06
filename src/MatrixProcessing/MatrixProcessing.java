@@ -6,23 +6,23 @@ import java.util.Arrays;
 public class MatrixProcessing {
     private int stroka1;
     private int stolb1;
-    private int[][] data1;
+    private double[][] data1;
 
     private int stroka2;
     private int stolb2;
-    private int[][] data2;
+    private double[][] data2;
 
     private int strokaRes;
     private int stolbRes;
-    private int[][] dataRes;
+    private double [][] dataRes;
 
     private String diya;
     private int constanta;
     private String errorMsg = "";
 
     // Конструктор для операцій з двома матрицями (наприклад, SUM)
-    public MatrixProcessing(int stroka1, int stolb1, int[][] data1,
-                            int stroka2, int stolb2, int[][] data2,
+    public MatrixProcessing(int stroka1, int stolb1, double[][] data1,
+                            int stroka2, int stolb2, double [][] data2,
                             String diya, int constanta) {
         this.stroka1 = stroka1;
         this.stolb1 = stolb1;
@@ -37,8 +37,9 @@ public class MatrixProcessing {
 
         this.strokaRes = stroka1;
         this.stolbRes = stolb1;
-        this.dataRes = new int[this.strokaRes][this.stolbRes];
+        this.dataRes = new double [this.strokaRes][this.stolbRes];
     }
+
 
     // Перевірка на помилки розмірності
     public String checkError() {
@@ -54,8 +55,32 @@ public class MatrixProcessing {
         return this.errorMsg;
     }
 
+    // Функція сума матриць
+    public static double[][] summatrix (double[][] matrix1, double[][] matrix2) {
+        int rows1 = matrix1.length;
+        int cols1 = matrix1[0].length;
+
+        int rows2 = matrix2.length;
+        int cols2 = matrix2[0].length;
+
+        // Перевірка, чи збігаються розміри матриць
+        if (rows1 != rows2 || cols1 != cols2) {
+            throw new IllegalArgumentException("The operation cannot be performed.");
+        }
+
+        double[][] result = new double[rows1][cols1];
+
+        for (int i = 0; i < rows1; i++) {
+            for (int j = 0; j < cols1; j++) {
+                result[i][j] = matrix1[i][j] + matrix2[i][j];
+            }
+        }
+
+        return result;
+    }
+
     // Виконання операції над матрицями
-    public int[][] multiplMatrix() {
+ /*   public int[][] multiplMatrix() {
         if ("ERROR".equals(checkError())) {
             throw new IllegalArgumentException("ERROR");
         }
@@ -66,23 +91,17 @@ public class MatrixProcessing {
                     this.dataRes[i][j] = this.data1[i][j] + this.data2[i][j];
                 }
             }
-        } else if ("CONST".equals(this.diya)) {
-            for (int i = 0; i < this.stroka1; i++) {
-                for (int j = 0; j < this.stolb1; j++) {
-                    this.dataRes[i][j] = this.data1[i][j] * this.constanta;
-                }
-            }
         }
         return this.dataRes;
     }
-
+*/
     // Допоміжний клас для зручного повернення розмірів і даних при зчитуванні
     static class MatrixData {
         int stroka;
         int stolb;
-        int[][] data;
+        double [][] data;
 
-        MatrixData(int stroka, int stolb, int[][] data) {
+        MatrixData(int stroka, int stolb, double [][] data) {
             this.stroka = stroka;
             this.stolb = stolb;
             this.data = data;
@@ -92,23 +111,24 @@ public class MatrixProcessing {
     // Метод для зчитування матриці з консолі
     public static MatrixData readMatrix(Scanner scanner) {
         //Зчитуємо розмір матриці
+        System.out.print("Enter size of matrix: >");
         String sizem=scanner.nextLine();
         //переводимо строку у числовий масив з роздільником пробіл
-        int[] numbers = Arrays.stream(sizem.trim().split("\\s+"))
-                .mapToInt(Integer::parseInt)
+        double[] numbers = Arrays.stream(sizem.trim().split("\\s+"))
+                .mapToDouble(Double::parseDouble) // <-- Велика літера D у слові Double
                 .toArray();
-        int stroka = numbers[0];
-        int stolb = numbers[1];
+        int stroka = (int) numbers[0];
+        int stolb = (int) numbers[1];
         //створюємо матрицю
-        int[][] data = new int[stroka][stolb];
+        double [][] data = new double[stroka][stolb];
         String work1="";
-
+        System.out.println("Enter matrix:");
         for (int i = 0; i < stroka; i++) {
             //зчитуємо і строку
              work1 = scanner.nextLine();
              //перетворюємо зчитану строку на числовий масив з роздільноком пробіл
-            int[] numbers1 = Arrays.stream(work1.trim().split("\\s+"))
-                    .mapToInt(Integer::parseInt)
+            double[] numbers1 = Arrays.stream(work1.trim().split("\\s+"))
+                    .mapToDouble(Double::parseDouble)
                     .toArray();
             //переносимо числовий масив у строку матриці
             for (int j = 0; j < stolb; j++) {
@@ -118,20 +138,32 @@ public class MatrixProcessing {
         return new MatrixData(stroka, stolb, data);
     }
 
-    // Метод для красивого виводу матриці в консоль
-    public static void printMatrix(int[][] matrix) {
-        for (int[] row : matrix) {
-            for (int j = 0; j < row.length; j++) {
-                System.out.print(row[j] + (j < row.length - 1 ? " " : ""));
+    // Метод для виводу матриці в консоль
+    public static void printMatrix(double [][] matrix) {
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                double val = matrix[i][j];
+
+                // Перевіряємо, чи має число дробову частину
+                if (val == (long) val) {
+                    System.out.print((long) val);
+                } else {
+                    System.out.print(val);
+                }
+
+                // Додаємо пробіл між елементами, але не в самому кінці рядка
+                if (j < matrix[i].length - 1) {
+                    System.out.print(" ");
+                }
             }
-            System.out.println();
+            System.out.println(); // Перехід на новий рядок матриці
         }
     }
     // Функція множення матриці на число
-    public static int[][] multiplyByConst(int[][] matrix, int constanta) {
+    public static double [][] multiplyByConst(double [][] matrix, double constanta) {
         int rows = matrix.length;
         int cols = matrix[0].length;
-        int[][] result = new int[rows][cols];
+        double [][] result = new double [rows][cols];
 
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
@@ -141,44 +173,98 @@ public class MatrixProcessing {
         return result;
     }
 
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-       //Множення матриці на константу
-        System.out.println("Вхід");
-        MatrixData m1 = readMatrix(scanner);
-        // Зчитуємо число, на яке множимо
-        int constanta = Integer.parseInt(scanner.nextLine().trim());
+    // Функція множення матриці на матрицю
+    public static double [][] multiplyMatrices(double [][] matrix1, double [][] matrix2) {
+        int rows1 = matrix1.length;
+        int cols1 = matrix1[0].length;
+        int rows2 = matrix2.length;
+        int cols2 = matrix2[0].length;
 
-
-        System.out.println("Вихід");
-        try {
-            // Викликаємо функцію множення на константу
-            int[][] result = multiplyByConst(m1.data, constanta);
-            printMatrix(result);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage()); // Виведе "ERROR"
+        if (cols1 != rows2) {
+            throw new IllegalArgumentException("ERROR");
         }
 
-        //Cума матриць
-      /*
-        MatrixData m2 = readMatrix(scanner);
+        double [][] result = new double [rows1][cols2];
 
-        MatrixProcessing mult = new MatrixProcessing(
-                m1.stroka, m1.stolb, m1.data,
-                m2.stroka, m2.stolb, m2.data,
-                "SUM", 1 );
-
-
-        System.out.println("Вихід");
-        try {
-            int[][] result = mult.multiplMatrix();
-            printMatrix(result);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage()); // Виведе "ERROR"
-        } */
-
-
-
-        scanner.close();
+        for (int i = 0; i < rows1; i++) {
+            for (int j = 0; j < cols2; j++) {
+                for (int k = 0; k < cols1; k++) {
+                    result[i][j] += matrix1[i][k] * matrix2[k][j];
+                }
+            }
+        }
+        return result;
     }
+
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        MatrixData m1, m2;
+        while (true) {
+            System.out.println("1. Add matrices");
+            System.out.println("2. Multiply matrix by a constant");
+            System.out.println("3. Multiply matrices");
+            System.out.println("0. Exit");
+            System.out.print("Your choice: ");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    m1 = readMatrix(scanner);
+                    m2 = readMatrix(scanner);
+
+
+
+                    System.out.println("The result is:");
+                    try {
+                        double [][] result = summatrix(m1.data, m2.data);
+                        printMatrix(result);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage()); // Виведе "ERROR"
+                    }
+                    break;
+                case "2":
+                    //Множення матриці на константу
+
+                    m1 = readMatrix(scanner);
+                    // Зчитуємо число, на яке множимо
+                    System.out.print("Enter constant: >");
+                    double constanta = Double.parseDouble(scanner.nextLine().trim());
+
+
+                    System.out.println("The result is:");
+                    try {
+                        // Викликаємо функцію множення на константу
+                        double [][] result = multiplyByConst(m1.data, constanta);
+                        printMatrix(result);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage()); // Виведе "ERROR"
+                    }
+
+                    break;
+                case "3":
+                    //Множення матриць
+                    m1 = readMatrix(scanner);
+                    m2 = readMatrix(scanner);
+                    System.out.println("The result is:");
+                    try {
+                        // Викликаємо функцію множення на константу
+                        double [][] result = multiplyMatrices(m1.data, m2.data);
+                        printMatrix(result);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage()); // Виведе "ERROR"
+                    }
+                    break;
+                case "0":
+                    return; // Вихід із програми
+                default:
+                    System.out.println("Invalid choice. Please try again.\n");
+            }
+
+        }
+
+
+    }
+
 }
