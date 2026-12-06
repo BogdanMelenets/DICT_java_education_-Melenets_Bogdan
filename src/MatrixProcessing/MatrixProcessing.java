@@ -196,6 +196,53 @@ public class MatrixProcessing {
         return result;
     }
 
+    // Функція транспонування
+    public static double[][] transposeMatrix(double[][] matrix, String diya) {
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+        double[][] result;
+
+        switch (diya) {
+            case "TRANS_G": // 1. Головна діагональ (Main diagonal)
+                result = new double[cols][rows];
+                for (int i = 0; i < rows; i++) {
+                    for (int j = 0; j < cols; j++) {
+                        result[j][i] = matrix[i][j];
+                    }
+                }
+                return result;
+
+            case "TRANS_P": // 2. Побічна діагональ (Side diagonal)
+                result = new double[cols][rows];
+                for (int i = 0; i < rows; i++) {
+                    for (int j = 0; j < cols; j++) {
+                        result[cols - j - 1][rows - i - 1] = matrix[i][j];
+                    }
+                }
+                return result;
+
+            case "TRANS_LG": // 3. Вертикальна лінія (Vertical line)
+                result = new double[rows][cols];
+                for (int i = 0; i < rows; i++) {
+                    for (int j = 0; j < cols; j++) {
+                        result[i][j] = matrix[i][cols - 1 - j];
+                    }
+                }
+                return result;
+
+            case "TRANS_GG": // 4. Горизонтальна лінія (Horizontal line)
+                result = new double[rows][cols];
+                for (int i = 0; i < rows; i++) {
+                    for (int j = 0; j < cols; j++) {
+                        result[i][j] = matrix[rows - 1 - i][j];
+                    }
+                }
+                return result;
+
+            default:
+                throw new IllegalArgumentException("ERROR");
+        }
+    }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -204,6 +251,7 @@ public class MatrixProcessing {
             System.out.println("1. Add matrices");
             System.out.println("2. Multiply matrix by a constant");
             System.out.println("3. Multiply matrices");
+            System.out.println("4. Transpose matrix");
             System.out.println("0. Exit");
             System.out.print("Your choice: ");
 
@@ -254,6 +302,30 @@ public class MatrixProcessing {
                         printMatrix(result);
                     } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage()); // Виведе "ERROR"
+                    }
+                    break;
+                case "4":
+                    System.out.println("1. Main diagonal");
+                    System.out.println("2. Side diagonal");
+                    System.out.println("3. Vertical line");
+                    System.out.println("4. Horizontal line");
+                    System.out.print("Your choice: ");
+                    String transChoice = scanner.nextLine().trim();
+
+                    String diya = "";
+                    if ("1".equals(transChoice)) diya = "TRANS_G";
+                    else if ("2".equals(transChoice)) diya = "TRANS_P";
+                    else if ("3".equals(transChoice)) diya = "TRANS_LG";
+                    else if ("4".equals(transChoice)) diya = "TRANS_GG";
+
+                    m1 = readMatrix(scanner);
+
+                    System.out.println("The result is:");
+                    try {
+                        double[][] result = transposeMatrix(m1.data, diya);
+                        printMatrix(result);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
                 case "0":
