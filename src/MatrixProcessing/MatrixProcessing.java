@@ -301,6 +301,79 @@ public class MatrixProcessing {
         return (det == 0.0) ? 0.0 : det;
     }
 
+    // Функція знаходження зворотної матриці (метод Гаусса-Жордана)
+    public static double[][] inverseMatrix(double[][] matrix) {
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+
+        // Зворотна матриця існує лише для квадратних матриць
+        if (rows != cols) {
+            throw new IllegalArgumentException("This matrix doesn't have an inverse.");
+        }
+
+        int n = rows;
+        double[][] A = new double[n][n];
+        double[][] B = new double[n][n];
+
+        // Копіюємо вхідну матрицю в A та створюємо одиничну матрицю B
+        for (int i = 0; i < n; i++) {
+            A[i] = matrix[i].clone();
+            B[i][i] = 1.0; // Інші елементи за замовчуванням вже 0.0 у Java
+        }
+
+        for (int k = 0; k < n; k++) {
+            // Пошук максимального за модулем елемента в поточному стовпці (головний елемент)
+            int p = k;
+            double maxABS = Math.abs(A[k][k]);
+
+            for (int i = k + 1; i < n; i++) {
+                double curABS = Math.abs(A[i][k]);
+                if (curABS > maxABS) {
+                    maxABS = curABS;
+                    p = i;
+                }
+            }
+
+            // Якщо максимальний елемент близький до нуля — матриця вироджена (визначник = 0)
+            if (maxABS < 1e-13) {
+                throw new IllegalArgumentException("This matrix doesn't have an inverse.");
+            }
+
+            // Перестановка рядків k та p, якщо знайдено більший елемент
+            if (p != k) {
+                double[] tempA = A[k];
+                A[k] = A[p];
+                A[p] = tempA;
+
+                double[] tempB = B[k];
+                B[k] = B[p];
+                B[p] = tempB;
+            }
+
+            // Нормалізація поточного рядка (ділимо на головний елемент)
+            double pivot = A[k][k];
+            for (int j = 0; j < n; j++) {
+                A[k][j] /= pivot;
+                B[k][j] /= pivot;
+            }
+
+            // Занулення всіх інших елементів у стовпці k
+            for (int i = 0; i < n; i++) {
+                if (i != k) {
+                    double factor = A[i][k];
+                    if (factor != 0.0) {
+                        for (int j = 0; j < n; j++) {
+                            A[i][j] -= factor * A[k][j];
+                            B[i][j] -= factor * B[k][j];
+                        }
+                    }
+                }
+            }
+        }
+
+        return B;
+    }
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         MatrixData m1, m2;
@@ -310,6 +383,7 @@ public class MatrixProcessing {
             System.out.println("3. Multiply matrices");
             System.out.println("4. Transpose matrix");
             System.out.println("5. Calculate a determinant");
+            System.out.println("6. Inverse matrix");
             System.out.println("0. Exit");
             System.out.print("Your choice: ");
 
@@ -397,6 +471,16 @@ public class MatrixProcessing {
                         } else {
                             System.out.println(det);
                         }
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+                case "6":
+                    m1 = readMatrix(scanner);
+                    System.out.println("The result is:");
+                    try {
+                        double[][] result = inverseMatrix(m1.data);
+                        printMatrix(result);
                     } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
                     }
