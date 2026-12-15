@@ -1,37 +1,32 @@
 package CurrencyExchange;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.LinkedHashMap;
+import org.json.JSONObject;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Scanner;
 
 public class CurrencyExchange {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
 
-        // Зчитуємо кількість mycoins (зберігаємо у вигляді рядка для точного відображення у виводі)
-        String input = scanner.next().trim();
-        double mycoins = Double.parseDouble(input);
+        String baseCurrency = scanner.nextLine().trim().toLowerCase();
+        String targetCurrency = scanner.nextLine().trim().toLowerCase();
+        double amount = scanner.nextDouble();
 
-        // Зберігаємо курси валют у LinkedHashMap, щоб зберегти порядок виведення
-        Map<String, Double> rates = new LinkedHashMap<>();
-        rates.put("ARS", 0.82);
-        rates.put("HNL", 0.17);
-        rates.put("AUD", 1.9622);
-        rates.put("MAD", 0.208);
+        String url = "http://www.floatrates.com/daily/" + baseCurrency + ".json";
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .build();
 
-        for (Map.Entry<String, Double> entry : rates.entrySet()) {
-            String currency = entry.getKey();
-            double rate = entry.getValue();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        JSONObject jsonObject = new JSONObject(response.body());
 
-            // Округлюємо до 2 знаків після коми та прибираємо зайві нулі в кінці (наприклад, 0.60 -> 0.6)
-            BigDecimal result = BigDecimal.valueOf(mycoins * rate)
-                    .setScale(2, RoundingMode.HALF_UP)
-                    .stripTrailingZeros();
-
-            System.out.println("I will get " + result.toPlainString() + " " + currency + " from the sale of " + input + " mycoins.");
-        }
+        // Дістаємо поле "rate" для цільової валюти та множимо на суму
+        double rate = jsonObject.getJSONObject(targetCurrency).getDouble("rate");
+        System.out.println(amount * rate);
     }
 }
