@@ -7,66 +7,70 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class WebPageScraper {
     public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        int pagesCount = Integer.parseInt(scanner.nextLine().trim());
+        String targetType = scanner.nextLine().trim();
+
         String baseUrl = "https://www.nature.com";
-        String targetUrl = "https://www.nature.com/nature/articles?sort=PubDate&year=2023&page=2";
-        List<String> savedFiles = new ArrayList<>();
+        HttpClient client = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.ALWAYS)
+                .build();
 
-        try {
-            HttpClient client = HttpClient.newBuilder()
-                    .followRedirects(HttpClient.Redirect.ALWAYS)
-                    .build();
-
-            String listHtml = fetchHtml(client, targetUrl);
-
-            // Розбиваємо сторінку на блоки <article>...</article>
-            Pattern articlePattern = Pattern.compile("<article[^>]*>(.*?)</article>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
-            Matcher articleMatcher = articlePattern.matcher(listHtml);
-
-            while (articleMatcher.find()) {
-                String articleBlock = articleMatcher.group(1);
-
-                // 1. Шукаємо тип статті у <span data-test="article.type">
-                String type = extractArticleType(articleBlock);
-                if (!"News".equalsIgnoreCase(type)) {
-                    continue;
-                }
-
-                // 2. Шукаємо посилання <a ... data-track-action="view article" ...>Заголовок</a>
-                String[] linkData = extractLinkAndTitle(articleBlock);
-                if (linkData == null) {
-                    continue;
-                }
-
-                String href = linkData[0];
-                String rawTitle = linkData[1];
-                String articleUrl = href.startsWith("http") ? href : baseUrl + href;
-
-                // 3. Завантажуємо сторінку статті
-                String articleHtml = fetchHtml(client, articleUrl);
-
-                // 4. Витягуємо текст тіла статті
-                String bodyText = extractBodyText(articleHtml);
-                if (bodyText.isEmpty()) {
-                    continue;
-                }
-
-                String fileName = formatFileName(rawTitle) + ".txt";
-                Files.write(Path.of(fileName), bodyText.getBytes(StandardCharsets.UTF_8));
-                savedFiles.add("'" + fileName + "'");
+        for (int page = 1; page <= pagesCount; page++) {
+            Path pageDir = Path.of("Page_" + page);
+            try {
+                Files.createDirectories(pageDir);
+            } catch (Exception e) {
+                System.out.println("Error creating directory " + pageDir + ": " + e.getMessage());
+                continue;
             }
 
-            System.out.println("Saved articles: " + savedFiles);
+            String pageUrl = "https://www.nature.com/nature/articles?sort=PubDate&year=2023&page=" + page;
 
-        } catch (Exception e) {
-            e.printStackTrace();
+            try {
+                String listHtml = fetchHtml(client, pageUrl);
+                Pattern articlePattern = Pattern.compile("<article[^>]*>(.*?)</article>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+                Matcher articleMatcher = articlePattern.matcher(listHtml);
+
+                while (articleMatcher.find()) {
+                    String articleBlock = articleMatcher.group(1);
+
+                    String type = extractArticleType(articleBlock);
+                    if (!targetType.equalsIgnoreCase(type)) {
+                        continue;
+                    }
+
+                    String[] linkData = extractLinkAndTitle(articleBlock);
+                    if (linkData == null) {
+                        continue;
+                    }
+
+                    String href = linkData[0];
+                    String rawTitle = linkData[1];
+                    String articleUrl = href.startsWith("http") ? href : baseUrl + href;
+
+                    String articleHtml = fetchHtml(client, articleUrl);
+                    String bodyText = extractBodyText(articleHtml);
+                    if (bodyText.isEmpty()) {
+                        continue;
+                    }
+
+                    String fileName = formatFileName(rawTitle) + ".txt";
+                    Files.write(pageDir.resolve(fileName), bodyText.getBytes(StandardCharsets.UTF_8));
+                }
+            } catch (Exception e) {
+                System.out.println("Error processing page " + page + ": " + e.getMessage());
+            }
         }
+
+        System.out.println("Saved all articles");
     }
 
     private static String fetchHtml(HttpClient client, String url) throws Exception {
@@ -106,8 +110,8 @@ public class WebPageScraper {
     }
 
     private static String extractBodyText(String html) {
-        // Шукаємо <div ... class="...body..." ...>
-        Pattern startDiv = Pattern.compile("<div[^>]*class=[\"'][^\"']*body[^\"']*[\"'][^>]*>", Pattern.CASE_INSENSITIVE);
+        // Шукаємо основний блок тіла статті (class містить body або teaser)
+        Pattern startDiv = Pattern.compile("<div[^>]*class=[\"'][^\"']*(?:body|teaser)[^\"']*[\"'][^>]*>", Pattern.CASE_INSENSITIVE);
         Matcher m = startDiv.matcher(html);
         if (!m.find()) {
             return "";
